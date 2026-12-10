@@ -1,0 +1,127 @@
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+#
+# Use partition table which makes use of flash to the fullest
+# Can be used for other platforms as well. But please keep in mind that fctry partition address is
+# different than default, and the new address needs to be specified to `rainmaker.py claim`
+#
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_4mb_optimised.csv"
+
+# To accomodate security features
+CONFIG_PARTITION_TABLE_OFFSET=0xc000
+
+# mbedtls
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_PEER_CERT=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
+
+# Wi-Fi and Bluetooth configuration
+# Wi-Fi + BLE are enabled so that the device can be provisioned and claimed with the
+# RainMaker phone app (BLE assisted claiming). Ethernet stays available as the
+# primary network; RainMaker uses whichever network connects first.
+CONFIG_ESP32_WIFI_ENABLED=y
+CONFIG_BT_ENABLED=y
+CONFIG_EXAMPLE_ENABLE_WIFI=y
+# CONFIG_ESP_RMAKER_NETWORK_OVER_WIFI is automatically set when Wi-Fi is enabled
+
+# Disable MQTT username (PPI string) to avoid MAC address fetching issues
+CONFIG_ESP_RMAKER_MQTT_SEND_USERNAME=n
+
+# Temporary Fix for Timer Overflows
+CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=3120
+
+# Claiming: the ESP32 cannot self-claim, so use BLE assisted claiming driven by the
+# RainMaker phone app. (This also pulls in the mbedtls X.509 CSR write support.)
+CONFIG_ESP_RMAKER_ASSISTED_CLAIM=y
+
+# Enable parameter console commands
+CONFIG_ESP_RMAKER_CONSOLE_PARAM_CMDS_ENABLE=y
+
+# Application Rollback
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Secure Local Control (local PoP). The on-network challenge-response path is only
+# needed for Ethernet-only setups; with Wi-Fi + BLE provisioning the phone app performs
+# the User-Node Mapping, so it is disabled here.
+CONFIG_ESP_RMAKER_LOCAL_CTRL_AUTO_ENABLE=y
+CONFIG_EXAMPLE_LOCAL_CTRL_POP="abcd1234"
+CONFIG_ESP_RMAKER_LOCAL_CTRL_SECURITY_1=y
+CONFIG_ESP_RMAKER_ENABLE_CHALLENGE_RESPONSE=n
+CONFIG_ESP_RMAKER_LOCAL_CTRL_CHAL_RESP_ENABLE=n
+
+
+# Enable Ethernet
+CONFIG_ETH_ENABLED=y
+
+# Enable asynchronous network connection for dual-network support
+# This allows Wi-Fi and Ethernet to connect simultaneously, improving startup time
+CONFIG_APP_NETWORK_ASYNCHRONOUS_CONNECTION=y
+
+# ============================================================================
+# Size Optimization Settings
+# ============================================================================
+# These options help reduce IRAM and binary size while maintaining functionality
+
+# Compiler Optimization - Optimize for size
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Keep the ESP-IDF internal error messages (ESP_RETURN_ON_ERROR / ESP_GOTO_ON_ERROR).
+# They are the only thing that explains *why* a driver init returned ESP_FAIL;
+# silencing them leaves a bare "install failed" with no reason on the console.
+# CONFIG_COMPILER_OPTIMIZATION_CHECKS_SILENT is not set
+
+# IRAM Optimizations - Safe options that don't affect functionality
+# Move FreeRTOS functions to flash (safe if not used from ISRs)
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+
+# Move ring buffer functions to flash (safe if not used from ISRs)
+CONFIG_RINGBUF_PLACE_FUNCTIONS_INTO_FLASH=y
+
+# Move heap functions to flash (safe if SPI_MASTER_ISR_IN_IRAM is disabled)
+CONFIG_HEAP_PLACE_FUNCTION_INTO_FLASH=y
+
+# Disable libc locks in IRAM (safe if no ISRs use libc locks while cache disabled)
+CONFIG_LIBC_LOCKS_PLACE_IN_IRAM=n
+
+# ============================================================================
+# WT32-ETH01 (ESP32 + LAN8720A) Hardware Configuration
+# ============================================================================
+# RMII interface between ESP32 EMAC and LAN8720A PHY
+CONFIG_EXAMPLE_ETH_PHY_INTERFACE_RMII=y
+# The LAN8720A on WT32-ETH01 is fed by an external 50 MHz RMII reference clock
+# sourced from GPIO0_IN. ESP32 does not generate the RMII clock.
+CONFIG_EXAMPLE_ETH_RMII_CLK_INPUT=y
+# RMII reference clock input on GPIO0 (GPIO0_IN)
+CONFIG_EXAMPLE_ETH_RMII_CLK_GPIO=0
+# Management interface pins
+CONFIG_EXAMPLE_ETH_MDC_GPIO=23
+CONFIG_EXAMPLE_ETH_MDIO_GPIO=18
+# LAN8720A PHY address
+CONFIG_EXAMPLE_ETH_PHY_ADDR=1
+# No separate PHY hardware reset line on WT32-ETH01. GPIO16 is used as the
+# PHY power enable, which is handled explicitly in app_ethernet.c.
+CONFIG_EXAMPLE_ETH_PHY_RST_GPIO=-1
+
+# Application GPIO assignment for WT32-ETH01 (matches the project wiring diagram).
+# GPIO0 is consumed by the RMII clock, so the button is placed on GPIO14.
+CONFIG_EXAMPLE_BOARD_BUTTON_GPIO=14
+# Output/relay GPIO. Must avoid the ESP32 EMAC RMII pins:
+# 0 (CLK), 18 (MDIO), 19 (TXD0), 21 (TX_EN), 22 (TXD1), 23 (MDC),
+# 25 (RXD0), 26 (RXD1), 27 (CRS_DV) and 16 (PHY power).
+CONFIG_EXAMPLE_OUTPUT_GPIO=32
+# The dual-channel relay module is LOW-level triggered, so the relay closes when
+# the GPIO is driven low. Set to n for a HIGH-level module or a transistor stage.
+CONFIG_EXAMPLE_OUTPUT_ACTIVE_LOW=y
+# No addressable LED is fitted (no WS2812 available), so the status is shown
+# in the phone app, in the serial log and by the relay board LED.
+CONFIG_LED_TYPE_NONE=y
+# Single-wire (DHT11/DHT22 compatible) temperature/humidity sensor on GPIO4
+CONFIG_EXAMPLE_SENSOR_DATA_GPIO=4
+CONFIG_EXAMPLE_SENSOR_REPORT_INTERVAL=30
+
+# SNTP server used for time synchronization. Time series data (the temperature
+# history shown in the phone app) requires a valid system time, so a server that
+# is reliably reachable from the local network is used instead of pool.ntp.org.
+CONFIG_ESP_RMAKER_SNTP_SERVER_NAME="ntp.aliyun.com"

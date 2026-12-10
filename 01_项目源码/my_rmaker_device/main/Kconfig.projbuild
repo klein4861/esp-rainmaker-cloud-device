@@ -1,0 +1,155 @@
+menu "Example Configuration"
+
+    config EXAMPLE_LOCAL_CTRL_POP
+        string "Local Control Proof of Possession (PoP)"
+        default "abcd1234"
+        help
+            Proof of Possession (PoP) string for Local Control and on-network challenge-response.
+            Enter the same value in the RainMaker app when connecting locally.
+            Must be 8 characters for compatibility. Default: abcd1234.
+
+    config EXAMPLE_ENABLE_WIFI
+        bool "Enable Wi-Fi Support"
+        default n
+        depends on ESP32_WIFI_ENABLED || ESP_WIFI_ENABLED
+        help
+            Enable Wi-Fi support in addition to Ethernet. When enabled, the device can be
+            provisioned via Wi-Fi (using phone app) or use Ethernet directly. Both networks
+            can be used simultaneously - RainMaker will use whichever connects first.
+            
+            Note: You must first enable Wi-Fi in the main ESP-IDF menuconfig:
+            - Component config -> Wi-Fi -> [*] WiFi
+            
+            This option controls the application code behavior. When enabled, Wi-Fi provisioning
+            will be available in addition to Ethernet.
+
+    config EXAMPLE_BOARD_BUTTON_GPIO
+        int "Boot Button GPIO"
+        default 28 if IDF_TARGET_ESP32C5
+        default 9 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32C2 || IDF_TARGET_ESP32H2
+        default 14 if IDF_TARGET_ESP32
+        default 0
+        help
+            GPIO number on which the "Boot" button is connected. This is generally used
+            by the application for custom operations like toggling states, resetting to defaults, etc.
+            Note: On WT32-ETH01, GPIO0 is consumed by the RMII Ethernet clock and therefore
+            cannot be used as a button.
+
+    config EXAMPLE_ENABLE_TEST_NOTIFICATIONS
+        bool "Test Notifications"
+        default n
+        help
+            Enable this option to test mobile push notifications. When enabled, turning on the switch using
+            push button will trigger a parameter notification {"Switch":{"Power":true}} and turning off will
+            trigger an alert "Switch was turned off".
+
+    config EXAMPLE_OUTPUT_GPIO
+        int "Output GPIO"
+        default 32 if IDF_TARGET_ESP32
+        default 19
+        help
+            This is an output GPIO that will be connected to a relay or other driver circuit in most cases.
+            If the power changes, this GPIO output level will also change.
+            Note: On WT32-ETH01, avoid the ESP32 EMAC RMII pins (0, 16, 18, 19, 21, 22, 23, 25, 26, 27)
+            since configuring them as GPIO outputs prevents the Ethernet driver from initializing.
+
+    choice LED_TYPE
+        prompt "LED Type"
+        default LED_TYPE_RGB if IDF_TARGET_ESP32C2
+        default LED_TYPE_WS2812 if IDF_TARGET_ESP32
+        default LED_TYPE_WS2812
+        help
+            Select the type of LED to use.
+
+        config LED_TYPE_RGB
+            bool "RGB LED (3-pin RGB LED)"
+            help
+                Use a 3-pin RGB LED with separate GPIO pins for red, green, and blue.
+
+        config LED_TYPE_WS2812
+            bool "WS2812 LED Strip"
+            help
+                Use WS2812 addressable LED strip.
+
+        config LED_TYPE_NONE
+            bool "No LED"
+            help
+                Disable LED hardware. Useful for testing without LED hardware connected.
+    endchoice
+
+    config RGB_LED_RED_GPIO
+        int "RGB LED Red GPIO"
+        default 0
+        depends on LED_TYPE_RGB
+        help
+            GPIO number for the red channel of the RGB LED.
+
+    config RGB_LED_GREEN_GPIO
+        int "RGB LED Green GPIO"
+        default 1
+        depends on LED_TYPE_RGB
+        help
+            GPIO number for the green channel of the RGB LED.
+
+    config RGB_LED_BLUE_GPIO
+        int "RGB LED Blue GPIO"
+        default 8
+        depends on LED_TYPE_RGB
+        help
+            GPIO number for the blue channel of the RGB LED.
+
+    config RGB_LED_ACTIVE_LEVEL_HIGH
+        bool "RGB LED Active Level High"
+        default n
+        depends on LED_TYPE_RGB
+        help
+            Set to y if the RGB LED is active high (common cathode), n if active low (common anode).
+
+    config WS2812_LED_GPIO
+        int "WS2812 LED GPIO"
+        default 27 if IDF_TARGET_ESP32C5
+        default 8 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32H2
+        default 48 if IDF_TARGET_ESP32S3
+        default 5 if IDF_TARGET_ESP32
+        default 18
+        depends on LED_TYPE_WS2812
+        help
+            GPIO number for the WS2812 RGB LED strip.
+
+    config WS2812_LED_COUNT
+        int "Number of WS2812 LEDs"
+        default 1
+        range 1 256
+        depends on LED_TYPE_WS2812
+        help
+            Number of LEDs in the WS2812 strip.
+
+    config EXAMPLE_OUTPUT_ACTIVE_LOW
+        bool "Output is active low (LOW-level triggered relay board)"
+        default y if IDF_TARGET_ESP32
+        default n
+        help
+            Enable this when the relay board closes its contact when its input
+            pin is pulled LOW. Most ready-made 5V relay modules (for example the
+            dual-channel SRD-05VDC-SL-C board) are low-level triggered.
+
+            Disable it for a HIGH-level triggered module or for a bare transistor
+            driver stage (S8050 + 1N4007 + relay coil).
+
+    config EXAMPLE_SENSOR_DATA_GPIO
+        int "Sensor DATA GPIO"
+        default 4 if IDF_TARGET_ESP32
+        default 4
+        help
+            GPIO connected to the DATA pin of the single-wire (DHT11/DHT22
+            compatible) temperature/humidity sensor module. The module needs
+            a pull-up resistor between DATA and VCC (most modules have one).
+            Note: on WT32-ETH01 the pin labelled IO4 is a good choice.
+
+    config EXAMPLE_SENSOR_REPORT_INTERVAL
+        int "Sensor report interval (seconds)"
+        default 30
+        range 5 3600
+        help
+            How often the temperature and humidity readings are reported to the cloud.
+endmenu

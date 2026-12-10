@@ -1,0 +1,11 @@
+# 本地生成
+**/sdkconfig
+**/build/
+**/managed_components/
+.agents/
+skills-lock.json
+
+# 超限大文件（保留在本地/团队归档）
+04_演示素材/
+06_提交归档/
+*.zip
