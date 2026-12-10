@@ -77,3 +77,9 @@ idf.py -p COM3 flash monitor
 - 日常开发和编译使用 `01_项目源码/my_rmaker_device/`。
 - 首次在新环境构建时，ESP-IDF 会自动重新生成 `build/` 并下载 `managed_components/`；这两个目录不纳入整理后的源码。
 - 新资料请放入对应分类目录，根目录只保留 `README.md` 和 Codex 配置（`.agents/`、`skills-lock.json`）。
+
+## 版权
+
+本项目代码与文档版权归作者（klein4861）所有，采用 [MIT License](./LICENSE)，转载请注明出处。
+
+仓库内 `01_项目源码/esp-rainmaker-master/` 为乐鑫官方 ESP RainMaker 源码，遵循其自带的 Apache-2.0 许可。
